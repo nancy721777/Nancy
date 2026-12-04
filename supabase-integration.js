@@ -214,7 +214,7 @@
       state.user = { id: currentAuthUser.id, email: currentAuthUser.email, name: profile.name || currentAuthUser.email, role: profileRole };
       await loadScans(currentAuthUser);
       const route = (window.location.hash || '').replace(/^#\/?/, '/');
-      if (route === '/login' || route === '/' || !route) window.location.hash = '#/dashboard';
+      if (route === '/login') window.location.hash = '#/dashboard';
       else if (typeof window.handleRoute === 'function') window.handleRoute();
     } catch (error) {
       console.error('[PackCheck] Auth bootstrap failed:', error);
