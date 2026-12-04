@@ -1,20 +1,11 @@
+// Public runtime configuration only. Private AI provider credentials must never
+// be returned to a browser; provider requests belong in authenticated server routes.
 export default function handler(req, res) {
-  // Enable CORS if needed
-  res.setHeader('Access-Control-Allow-Credentials', true);
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
-  res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate');
-
-  if (req.method === 'OPTIONS') {
-    res.status(200).end();
-    return;
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET');
+    return res.status(405).json({ error: 'Method not allowed' });
   }
-
-  // Supply environment variables configured in Vercel Project Dashboard
-  res.status(200).json({
-    GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
-    GEMINI_API_KEY_2: process.env.GEMINI_API_KEY_2 || '',
-    OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY || '',
-    OPENROUTER_MODEL: process.env.OPENROUTER_MODEL || 'google/gemma-4-26b-a4b-it:free'
-  });
+  return res.status(200).json({ configured: Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) });
 }
