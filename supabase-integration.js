@@ -11,6 +11,8 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
   window.packcheckSupabase = client;
+  // Ignore any legacy demo persona cached by the pre-Supabase build.
+  state.user = null;
   let currentAuthUser = null;
   let profileRole = 'officer';
   const knownScanIds = new Set();
@@ -63,6 +65,7 @@
   // Never trust localStorage as proof of authentication or as a source of role.
   window.ensureAuth = function (requiredRole) {
     if (!currentAuthUser) {
+      state.user = null;
       window.location.hash = '#/login';
       return;
     }
