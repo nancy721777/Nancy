@@ -65,3 +65,30 @@ npx serve .
 
 ## License
 Statutory compliance tool designed for Legal Metrology enforcement and packaged commodity auditing.
+
+## Supabase production integration
+
+The browser app uses Supabase Auth (email/password) and the `public.user_scans` table.
+The Supabase URL and publishable/anon key are public client configuration; never put a
+service-role key in browser code or commit it to this repository.
+
+1. Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in Vercel for Production, Preview,
+   and Development. The connected project is configured to use these variables.
+2. Ensure the database has `public.profiles`, `public.user_scans`, and
+   `public.scans` with RLS enabled and owner-only policies based on `auth.uid()`.
+3. Apply `supabase/migrations/20261205000100_harden_profile_roles.sql` to prevent
+   signed-in users from assigning themselves the administrator role.
+4. Open the Access Console and use **Create officer account** with an email and
+   password (minimum 8 characters). If email confirmation is enabled, confirm the
+   message before signing in.
+5. Sign in with that account. The app loads only that user's scan reports and writes
+   new reports with the authenticated user ID. RLS is the database enforcement layer.
+
+Demo buttons are intentionally disabled for production authentication. Administrator
+access must be granted by a trusted database administrator; a browser session cannot
+elevate its own role.
+
+AI provider keys are not shipped to the browser. The current Vercel project does not
+have Gemini/OpenRouter provider credentials configured, so the scanner uses its
+on-device OCR/rule-engine fallback until those provider secrets are configured in
+Vercel. Do not add provider secrets to `.env.example` with real values or to Git.
