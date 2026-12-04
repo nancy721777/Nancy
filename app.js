@@ -150,6 +150,11 @@ document.addEventListener('DOMContentLoaded', () => {
   initTheme();
   setupGlobalListeners();
   simulateGps();
+  // A fresh visit should always start on the public landing page. The login
+  // screen is opened only after the visitor clicks an explicit login CTA.
+  if (window.location.hash.replace(/\/$/, '') === '#/login') {
+    history.replaceState(null, '', window.location.pathname + window.location.search + '#/');
+  }
   handleRoute();
   window.addEventListener('hashchange', handleRoute);
 
