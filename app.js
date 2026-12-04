@@ -322,7 +322,7 @@ function handleRoute() {
     } else if (pathname.endsWith('/history') || pathname.endsWith('/history/')) {
       route = '/history';
       window.location.hash = '#/history';
-
+    }
   }
 
   // 2. Query parameter fallback (e.g. ?page=upload or ?route=/upload or ?upload)
