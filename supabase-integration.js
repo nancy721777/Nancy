@@ -137,6 +137,58 @@
     }).catch(err => toast(err.message, 'error'));
   }, true);
 
+
+  // Offer self-service officer registration using the same email/password fields.
+  function mountRegistration() {
+    const form = document.getElementById('login-form');
+    if (!form || document.getElementById('btn-create-account')) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'btn-create-account';
+    button.className = 'sl-btn sl-btn--ghost';
+    button.style.cssText = 'width:100%;margin-top:10px;justify-content:center';
+    button.textContent = 'Create officer account';
+    form.appendChild(button);
+    button.addEventListener('click', async () => {
+      const email = document.getElementById('login-email')?.value.trim();
+      const password = document.getElementById('login-password')?.value;
+      if (!email || !password || password.length < 8) {
+        toast('Enter your email and a password with at least 8 characters.', 'warning');
+        return;
+      }
+      button.disabled = true;
+      button.textContent = 'Creating account…';
+      const name = email.split('@')[0];
+      const { data, error } = await client.auth.signUp({
+        email, password, options: { data: { name } }
+      });
+      button.disabled = false;
+      button.textContent = 'Create officer account';
+      if (error) {
+        toast(error.message || 'Account creation failed.', 'error');
+        return;
+      }
+      if (data.session && data.user) {
+        currentAuthUser = data.user;
+        try {
+          const profile = await loadProfile(data.user);
+          profileRole = profile.role || 'officer';
+          state.user = { id: data.user.id, email: data.user.email, name: profile.name || name, role: profileRole };
+          await loadScans(data.user);
+          toast('Officer account created and signed in.', 'success');
+          window.location.hash = '#/dashboard';
+        } catch (err) {
+          toast('Account created, but profile setup failed: ' + err.message, 'error');
+        }
+      } else {
+        toast('Account created. Check your email to confirm it, then sign in.', 'success');
+      }
+    });
+  }
+  const registrationObserver = new MutationObserver(mountRegistration);
+  registrationObserver.observe(document.documentElement, { childList: true, subtree: true });
+  mountRegistration();
+
   // Capture scan persistence writes made by the existing scanner without changing its UI.
   const originalSetItem = Storage.prototype.setItem;
   Storage.prototype.setItem = function (key, value) {
