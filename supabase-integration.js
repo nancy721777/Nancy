@@ -99,7 +99,7 @@
     const { data, error } = await client.auth.signInWithPassword({ email, password });
     if (submit) { submit.disabled = false; submit.textContent = 'Continue'; }
     if (error) {
-      toast(error.message || 'Sign in failed. Check your email and password.', 'error');
+      toast(/invalid login credentials/i.test(error.message || '') ? 'Account not found yet. Use “Create officer account” below, then confirm your email if prompted.' : (error.message || 'Sign in failed. Check your email and password.'), 'error');
       return;
     }
     currentAuthUser = data.user;
@@ -149,9 +149,9 @@
     button.type = 'button';
     button.id = 'btn-create-account';
     button.className = 'sl-btn sl-btn--ghost';
-    button.style.cssText = 'width:100%;margin-top:10px;justify-content:center';
-    button.textContent = 'Create officer account';
-    form.appendChild(button);
+    button.style.cssText = 'width:min(100%,480px);margin:14px auto 0;display:flex;justify-content:center;min-height:48px;border:1px solid rgba(96,165,250,.5);background:rgba(37,99,235,.12);color:#bfdbfe';
+    button.textContent = 'New here? Create officer account';
+    form.insertAdjacentElement('afterend', button);
     button.addEventListener('click', async () => {
       const email = document.getElementById('login-email')?.value.trim();
       const password = document.getElementById('login-password')?.value;
@@ -166,7 +166,7 @@
         email, password, options: { data: { name } }
       });
       button.disabled = false;
-      button.textContent = 'Create officer account';
+      button.textContent = 'New here? Create officer account';
       if (error) {
         toast(error.message || 'Account creation failed.', 'error');
         return;
