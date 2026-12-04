@@ -473,24 +473,20 @@ function updateNavigation(route) {
 }
 
 function ensureAuth(requiredRole = null) {
-  if (!state.user) {
-    // Default to demo persona if visiting dashboard directly
-    state.user = {
-      name: 'Field Officer (Active)',
-      email: 'officer@gov.in',
-      role: 'officer',
-      jurisdiction: 'Delhi Metrology Circle 1'
-    };
-    localStorage.setItem('packcheck-user', JSON.stringify(state.user));
+  // Supabase owns authentication and role assignment. Never trust a browser-only
+  // demo persona or elevate privileges from client-side code.
+  if (typeof window.ensureAuth === 'function') {
+    window.ensureAuth(requiredRole);
+    return;
   }
-
+  if (!state.user) {
+    state.user = null;
+    window.location.hash = '#/login';
+    return;
+  }
   if (requiredRole === 'admin' && state.user.role !== 'admin') {
-    showToast('Admin privilege required. Elevating session for demo preview.', 'warning');
-    state.user.role = 'admin';
-    state.user.name = 'System Administrator (Elevated)';
-    state.user.email = 'admin@gov.in';
-    localStorage.setItem('packcheck-user', JSON.stringify(state.user));
-    updateNavigation(window.location.hash.replace('#', ''));
+    showToast('Administrator permission is required.', 'error');
+    window.location.hash = '#/dashboard';
   }
 }
 
