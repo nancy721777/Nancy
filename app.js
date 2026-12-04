@@ -369,43 +369,51 @@ function handleRoute() {
       break;
     case '/dashboard':
       ensureAuth();
+      if (!state.user) return;
       viewport.innerHTML = renderDashboardPage();
       initDashboardInteractions();
       break;
     case '/upload':
       ensureAuth();
+      if (!state.user) return;
       viewport.innerHTML = renderUploadPage();
       initUploadInteractions();
       break;
     case '/history':
       ensureAuth();
+      if (!state.user) return;
       viewport.innerHTML = renderHistoryPage();
       initHistoryInteractions();
       break;
     case '/settings':
       ensureAuth();
+      if (!state.user) return;
       viewport.innerHTML = renderSettingsPage();
       initSettingsInteractions();
       break;
 
     case '/rules':
       ensureAuth('admin');
+      if (!state.user || state.user.role !== 'admin') return;
       viewport.innerHTML = renderRulesPage();
       initRulesInteractions();
       break;
     case '/admin':
       ensureAuth('admin');
+      if (!state.user || state.user.role !== 'admin') return;
       viewport.innerHTML = renderAdminCommandPage();
       initAdminInteractions();
       break;
     case '/admin/reports':
       ensureAuth('admin');
+      if (!state.user || state.user.role !== 'admin') return;
       viewport.innerHTML = renderReportsPage();
       initReportsInteractions();
       break;
     default:
       if (route.startsWith('/results/')) {
         ensureAuth();
+        if (!state.user) return;
         const scanId = route.replace('/results/', '');
         const scan = state.scans.find(s => s.id === scanId);
         if (scan) {
